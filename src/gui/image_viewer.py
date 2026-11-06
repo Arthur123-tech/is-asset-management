@@ -12,11 +12,12 @@ from PyQt6.QtCore import Qt
 class ImageViewerWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("ЛПЗ №3: Графические компоненты ИС")
-        self.resize(800, 550)
+        self.setWindowTitle("ЛПЗ №3: Карточка складского инвентаря")
+        self.resize(800, 580)
 
         self.current_pixmap = None
         self.file_name = "не выбран"
+        self.file_size_kb = 0.0
         self.scale_factor = 1.0
         self.rotation_angle = 0
 
@@ -25,7 +26,7 @@ class ImageViewerWindow(QMainWindow):
         main_layout = QVBoxLayout(central)
 
         # 1. Заголовок
-        lbl_head = QLabel("Модуль визуализации паспорта оборудования")
+        lbl_head = QLabel("Карточка складского инвентаря (серверное оборудование)")
         lbl_head.setStyleSheet("font-size: 16px; font-weight: bold; color: #1e293b;")
         main_layout.addWidget(lbl_head)
 
@@ -47,6 +48,11 @@ class ImageViewerWindow(QMainWindow):
         self.lbl_info = QLabel("Файл: не выбран | Масштаб: 100% | Угол: 0°")
         self.lbl_info.setStyleSheet("color: #334155; font-weight: bold;")
         main_layout.addWidget(self.lbl_info)
+
+        # 3.1. Панель характеристик файла (индивидуальный вариант 1)
+        self.lbl_dims = QLabel("Габариты: — | Размер файла: —")
+        self.lbl_dims.setStyleSheet("color: #1e3a8a; font-weight: bold;")
+        main_layout.addWidget(self.lbl_dims)
 
         # 4. Панель кнопок управления
         ctrl_layout = QHBoxLayout()
@@ -83,7 +89,18 @@ class ImageViewerWindow(QMainWindow):
                 return
             self.current_pixmap = pixmap
             self.file_name = os.path.basename(file_path)
+            self.file_size_kb = os.path.getsize(file_path) / 1024
+            self.update_dimensions()
             self.reset_image()
+
+    def update_dimensions(self):
+        """Габариты исходного изображения в пикселях и размер файла в КБ."""
+        width = self.current_pixmap.width()
+        height = self.current_pixmap.height()
+        self.lbl_dims.setText(
+            f"Габариты: {width} x {height} px | "
+            f"Размер файла: {self.file_size_kb:.1f} КБ"
+        )
 
     def update_view(self):
         if not self.current_pixmap:
